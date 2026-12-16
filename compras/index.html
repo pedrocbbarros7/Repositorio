@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compras de casa</title>
+<meta name="claude:search" content="Lista de compras compartilhada no estilo de um bloco de notas, com itens que voltam sozinhos para a lista toda semana, a cada 15 dias ou todo mês. Os itens ficam separados por categorias como supermercado e farmácia, numa única lista, com filtros por categoria e uma seção de comprados. Parecida com uma checklist do Google Keep, em tons de creme, verde e laranja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f1e9d6,#1b1a15);--card:light-dark(#fbf6ea,#26241d);--ink:light-dark(#22211c,#efe9da);--mute:light-dark(#6d675a,#a9a291);
+--line:light-dark(#e2d8c0,#38352b);--green:light-dark(#5d7a4a,#9cbc84);--greenbg:light-dark(#dfe6cf,#2e3727);--acc:light-dark(#d9661f,#f08a45);--chip:light-dark(#e8dfc8,#302d24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--green);color:#fbf6ea;padding:22px 16px 18px}
+header .in,main{max-width:720px;margin:0 auto}
+h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{margin:6px 0 0;opacity:.9;font-size:15px}
+.status{font-size:13px;opacity:.85;margin-top:4px;min-height:1em}
+main{padding:0 16px 120px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:0 16px;height:40px;background:var(--chip);display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip .n{font-weight:500;opacity:.7;font-size:13px}
+form.add{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:var(--card);border-radius:16px;padding:12px;margin:10px 0 18px;box-shadow:0 1px 0 var(--line)}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1;height:48px;border:0;background:transparent;font-size:17px;padding:0 6px}
+.addrow input::placeholder{color:var(--mute)}
+.addbtn{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:28px;line-height:1}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+section.grp{margin-bottom:18px}
+.gh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin:0 4px 6px;color:var(--mute)}
+.gh .dot{width:10px;height:10px;border-radius:50%}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden}
+li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);min-height:56px}
+li:last-child{border-bottom:0}
+.ck{flex:none;width:52px;height:56px;border:0;background:none;display:grid;place-items:center}
+.ck span{width:24px;height:24px;border:2.5px solid var(--mute);border-radius:5px;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:800}
+li.done .ck span{background:var(--green);border-color:var(--green)}
+.nm{flex:1;border:0;background:none;text-align:start;padding:8px 12px 8px 0;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.nm b{font-weight:500;font-size:17px;overflow-wrap:anywhere}
+li.done .nm b{text-decoration:line-through;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:4px}
+.tag.rep{color:var(--green);font-weight:600}
+.tag.back{color:var(--acc);font-weight:600}
+.empty{background:var(--card);border-radius:16px;padding:28px 20px;text-align:center;color:var(--mute)}
+details.doneg{margin-top:24px}
+details.doneg summary{cursor:pointer;font-weight:800;color:var(--mute);padding:10px 4px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.doneg summary::-webkit-details-marker{display:none}
+.lnk{border:0;background:none;color:var(--acc);font-weight:600;padding:8px;font-size:15px}
+.legend{font-size:13px;color:var(--mute);margin:28px 4px 0}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px 28px;max-height:90vh;overflow:auto}
+.sheet h2{margin:0 0 14px;font-size:22px}
+.sheet label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+.sheet input[type=text]{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.sheet select{width:100%;height:48px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.row{display:flex;gap:10px;margin-top:22px}
+.btn{height:48px;border-radius:12px;border:0;padding:0 18px;font-weight:700;background:var(--chip)}
+.btn.pri{background:var(--acc);color:#fff;flex:1}
+.btn.del{background:none;color:#c0392b}
+.catrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.catrow input[type=text]{flex:1}
+.catrow input[type=color]{width:44px;height:44px;border:0;background:none;padding:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;z-index:10;width:max-content;max-width:calc(100% - 32px)}
+.toast.on{display:flex}
+.toast button{border:0;background:none;color:var(--acc);font-weight:800;height:40px;padding:0 12px}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1 id="title">Compras de casa</h1>
+<p class="sub">Uma lista só, separada por categoria. Itens fixos voltam sozinhos.</p>
+<div class="status" id="status">Carregando…</div>
+</div></header>
+<main>
+<div class="chips" id="chips"></div>
+<form class="add" id="add">
+<div class="addrow"><input id="newName" placeholder="Adicionar item" autocomplete="off" enterkeyhint="done" aria-label="Nome do item"><button class="addbtn" aria-label="Adicionar">+</button></div>
+<div class="opts">
+<select id="newCat" aria-label="Categoria"></select>
+<select id="newRep" aria-label="Repetir">
+<option value="none">Não repete</option><option value="weekly">Toda semana</option><option value="biweekly">A cada 15 dias</option><option value="monthly">Todo mês</option>
+</select>
+</div>
+</form>
+<div id="list"></div>
+<details class="doneg" id="doneg"><summary><span id="doneh">Comprados</span><button class="lnk" id="clear" type="button">Limpar avulsos</button></summary><ul id="done"></ul></details>
+<p class="legend">↻ itens com repetição saem da lista quando você marca e voltam sozinhos no prazo. Toque no nome de um item para editar.</p>
+</main>
+
+<div class="sheet" id="sheet"><div role="dialog" aria-modal="true" aria-labelledby="sh2">
+<h2 id="sh2">Editar item</h2>
+<label for="eName">Nome</label><input type="text" id="eName">
+<label for="eCat">Categoria</label><select id="eCat"></select>
+<label>Repetir</label><div class="seg" id="eRep"></div>
+<div class="row"><button class="btn del" id="eDel" type="button">Excluir</button><button class="btn" id="eCancel" type="button">Cancelar</button><button class="btn pri" id="eSave" type="button">Salvar</button></div>
+</div></div>
+
+<div class="sheet" id="catsheet"><div role="dialog" aria-modal="true" aria-labelledby="ch2">
+<h2 id="ch2">Categorias</h2>
+<div id="catlist"></div>
+<label for="cNew">Nova categoria</label>
+<div class="catrow"><input type="text" id="cNew" placeholder="Ex.: Pet shop"><input type="color" id="cNewColor" value="#7a6bb0" aria-label="Cor"><button class="btn" id="cAdd" type="button">Criar</button></div>
+<div class="row"><button class="btn pri" id="cClose" type="button">Pronto</button></div>
+</div></div>
+
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" type="button">Desfazer</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const REP={none:{l:'Não repete',d:0},weekly:{l:'Semanal',d:7},biweekly:{l:'15 dias',d:14},monthly:{l:'Mensal',d:30}};
+const SEG=[['none','Não'],['weekly','Semanal'],['biweekly','15 dias'],['monthly','Mensal']];
+const FALLBACK={id:'_sem',name:'Sem categoria',color:'#9a937f',order:999};
+let db=null,items=new Map(),cats=new Map(),filter='all',editing=null,editRep='none',undoFn=null,tt=null;
+let gotItems=false;
+try{filter=localStorage.getItem('compras.filter')||'all'}catch(e){}
+
+const catList=()=>[...cats.values()].sort((a,b)=>(a.order??0)-(b.order??0)||a.name.localeCompare(b.name));
+const catOf=it=>cats.get(it.cat)||FALLBACK;
+const nextDue=it=>it.repeat&&it.repeat!=='none'&&it.doneAt?it.doneAt+REP[it.repeat].d*DAY:null;
+// pending = shows in the list to buy
+const pending=it=>{if(!it.done)return true;const n=nextDue(it);return n!==null&&Date.now()>=startOfDay(n)};
+function startOfDay(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
+function rel(t){const days=Math.round((startOfDay(t)-startOfDay(Date.now()))/DAY);
+ if(days<=0)return'hoje';if(days===1)return'amanhã';if(days<7)return`em ${days} dias`;
+ return new Date(t).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}
+
+function fillSelect(sel,val){
+ sel.innerHTML=catList().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')+(cats.size?'':`<option value="_sem">Sem categoria</option>`);
+ if(val&&[...sel.options].some(o=>o.value===val))sel.value=val;
+}
+
+function render(){
+ const all=[...items.values()];
+ const pend=all.filter(pending),done=all.filter(i=>!pending(i));
+ // chips
+ const cl=catList();
+ if(filter!=='all'&&!cats.has(filter)&&filter!=='_sem')filter='all';
+ const cnt=id=>pend.filter(i=>(cats.has(i.cat)?i.cat:'_sem')===id).length;
+ $('chips').innerHTML=`<button class="chip" data-f="all" aria-pressed="${filter==='all'}">Tudo <span class="n">${pend.length}</span></button>`+
+  cl.map(c=>`<button class="chip" data-f="${esc(c.id)}" aria-pressed="${filter===c.id}"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)} <span class="n">${cnt(c.id)}</span></button>`).join('')+
+  `<button class="chip" id="mcats" type="button" aria-label="Gerenciar categorias">＋ Categorias</button>`;
+ // add form default category
+ const nc=$('newCat'),prev=nc.value;fillSelect(nc,filter!=='all'?filter:prev);
+ // groups
+ const inF=i=>filter==='all'||(cats.has(i.cat)?i.cat:'_sem')===filter;
+ const show=pend.filter(inF).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const groups=[...cl,FALLBACK].map(c=>({c,its:show.filter(i=>catOf(i).id===c.id)})).filter(g=>g.its.length);
+ $('list').innerHTML=groups.length?groups.map(g=>`<section class="grp"><div class="gh"><span class="dot" style="background:${esc(g.c.color)}"></span>${esc(g.c.name)}</div><ul>${g.its.map(row).join('')}</ul></section>`).join('')
+  :`<div class="empty">${gotItems?'Nada pra comprar aqui.':'Carregando a lista…'}</div>`;
+ // done
+ const dshow=done.filter(inF).sort((a,b)=>(nextDue(a)??Infinity)-(nextDue(b)??Infinity));
+ $('doneh').textContent=`Comprados (${dshow.length})`;
+ $('done').innerHTML=dshow.map(row).join('');
+ $('doneg').hidden=!dshow.length;
+ $('clear').hidden=!dshow.some(i=>!i.repeat||i.repeat==='none');
+}
+function row(it){
+ const p=pending(it),n=nextDue(it),r=it.repeat&&it.repeat!=='none';
+ const tags=[];
+ if(r)tags.push(`<span class="tag rep">↻ ${REP[it.repeat].l}</span>`);
+ if(!p&&r&&n)tags.push(`<span class="tag back">volta ${rel(n)}</span>`);
+ if(p&&it.done&&r)tags.push(`<span class="tag">comprado em ${new Date(it.doneAt).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}</span>`);
+ if(filter==='all'&&!p)tags.push(`<span class="tag">${esc(catOf(it).name)}</span>`);
+ return `<li class="${p?'':'done'}" data-id="${esc(it.id)}"><button class="ck" data-a="ck" aria-label="${p?'Marcar como comprado':'Voltar para a lista'}: ${esc(it.name)}"><span>${p?'':'✓'}</span></button><button class="nm" data-a="ed"><b>${esc(it.name)}</b>${tags.length?`<span class="tags">${tags.join('')}</span>`:''}</button></li>`;
+}
+
+function toast(msg,undo){
+ $('tmsg').textContent=msg;undoFn=undo;$('tundo').hidden=!undo;$('toast').classList.add('on');
+ clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000);
+}
+function fail(e){toast(e&&e.code==='quota_exceeded'?'A lista está cheia: limpe os comprados.':'Não consegui salvar. Tente de novo.',null);console.error(e)}
+
+async function save(id,data){ if(!db)return; try{await db.doc('items/'+id).set(data)}catch(e){fail(e)} }
+
+// list clicks
+$('list').onclick=$('done').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const li=b.closest('li');const it=items.get(li.dataset.id);if(!it)return;
+ if(b.dataset.a==='ck'){
+  const before={...it};const {id,...body}=it;
+  let next;
+  if(pending(it))next={...body,done:true,doneAt:Date.now()};
+  else next={...body,done:false};
+  items.set(id,{id,...next});render();save(id,next);
+  const {id:_,...prev}=before;
+  toast(pending(before)?(it.repeat&&it.repeat!=='none'?`Comprado · volta ${rel(nextDue({...next}))}`:'Comprado.'):'Voltou pra lista.',()=>{items.set(id,before);render();save(id,prev)});
+ }else openEdit(it);
+};
+$('tundo').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').classList.remove('on')};
+
+$('chips').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='mcats'){openCats();return}
+ filter=b.dataset.f;try{localStorage.setItem('compras.filter',filter)}catch(x){}render();
+};
+
+$('add').onsubmit=async e=>{
+ e.preventDefault();const name=$('newName').value.trim();if(!name)return;
+ if(!db){toast('Ainda conectando…',null);return}
+ const body={name,cat:$('newCat').value||'_sem',repeat:$('newRep').value,done:false,doneAt:null,createdAt:Date.now()};
+ const ref=db.collection('items').doc();items.set(ref.id,{id:ref.id,...body});
+ $('newName').value='';$('newRep').value='none';render();
+ try{await ref.set(body)}catch(x){fail(x)}
+};
+
+// edit sheet
+$('eRep').innerHTML=SEG.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('');
+const paintSeg=()=>[...$('eRep').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===editRep));
+$('eRep').onclick=e=>{const b=e.target.closest('button');if(!b)return;editRep=b.dataset.v;paintSeg()};
+function openEdit(it){editing=it.id;$('eName').value=it.name;fillSelect($('eCat'),it.cat);editRep=it.repeat||'none';paintSeg();$('sheet').classList.add('on');$('eName').focus()}
+const closeSheet=id=>$(id).classList.remove('on');
+$('eCancel').onclick=()=>closeSheet('sheet');
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet('sheet')};
+$('eSave').onclick=()=>{
+ const it=items.get(editing);if(!it)return closeSheet('sheet');
+ const {id,...body}=it;const next={...body,name:$('eName').value.trim()||it.name,cat:$('eCat').value,repeat:editRep};
+ if(JSON.stringify(next)!==JSON.stringify(body)){items.set(id,{id,...next});render();save(id,next)}
+ closeSheet('sheet');
+};
+$('eDel').onclick=async()=>{
+ const it=items.get(editing);closeSheet('sheet');if(!it||!db)return;
+ items.delete(it.id);render();const {id,...body}=it;
+ try{await db.doc('items/'+id).delete()}catch(x){fail(x)}
+ toast('Item excluído.',()=>{items.set(id,it);render();save(id,body)});
+};
+
+// categories
+function openCats(){
+ $('catlist').innerHTML=catList().map(c=>`<div class="catrow" data-id="${esc(c.id)}"><input type="color" value="${esc(c.color)}" aria-label="Cor de ${esc(c.name)}"><input type="text" value="${esc(c.name)}" aria-label="Nome da categoria"><button class="btn del" type="button" data-a="del">Excluir</button></div>`).join('')||'<p class="sub" style="color:var(--mute)">Nenhuma categoria ainda.</p>';
+ $('catsheet').classList.add('on');
+}
+$('catlist').onchange=async e=>{
+ const r=e.target.closest('.catrow');if(!r||!db)return;const c=cats.get(r.dataset.id);if(!c)return;
+ const [col,txt]=r.querySelectorAll('input');const {id,...body}=c;
+ const next={...body,name:txt.value.trim()||c.name,color:col.value};
+ cats.set(id,{id,...next});render();
+ try{await db.doc('cats/'+id).set(next)}catch(x){fail(x)}
+};
+$('catlist').onclick=async e=>{
+ const b=e.target.closest('[data-a=del]');if(!b||!db)return;const r=b.closest('.catrow');const id=r.dataset.id;
+ const used=[...items.values()].filter(i=>i.cat===id).length;
+ if(used&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Tem ${used} itens. Excluir?`;return}
+ cats.delete(id);r.remove();render();
+ try{await db.doc('cats/'+id).delete()}catch(x){fail(x)}
+};
+$('cAdd').onclick=async()=>{
+ const name=$('cNew').value.trim();if(!name||!db)return;
+ const body={name,color:$('cNewColor').value,order:Math.max(0,...[...cats.values()].map(c=>c.order||0))+1};
+ const ref=db.collection('cats').doc();cats.set(ref.id,{id:ref.id,...body});$('cNew').value='';openCats();render();
+ try{await ref.set(body)}catch(x){fail(x)}
+};
+$('cClose').onclick=()=>closeSheet('catsheet');
+$('catsheet').onclick=e=>{if(e.target.id==='catsheet')closeSheet('catsheet')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet('sheet');closeSheet('catsheet')}});
+
+render();
+// refresh "volta em" + reappearing items every minute and when tab returns
+setInterval(render,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+(async()=>{
+ const st=$('status');
+ if(!window.claude||!claude.use){st.textContent='Abra pelo link do Claude para sincronizar.';return}
+ db=await claude.use('db');
+ if(!db){st.textContent='Entre na sua conta para ver e editar a lista.';return}
+ const timer=setTimeout(()=>{st.textContent='Sem conexão: a lista pode estar desatualizada.'},10000);
+ const ok=()=>{clearTimeout(timer);st.textContent='Sincronizado ✓'};
+ db.collection('cats').onSnapshot(s=>{
+  cats=new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));render();
+ },e=>{console.error(e)});
+ db.collection('items').onSnapshot(s=>{
+  items=new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
+  if(!s.metadata.fromCache){gotItems=true;ok()}
+  render();
+ },e=>{clearTimeout(timer);st.textContent='Não foi possível carregar a lista.';console.error(e)});
+})();
+}
+</script>
+</body>
+</html>
